@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Mindset | BK SMPN 6 Nusa Penida</title>
+    <!-- Library html2pdf untuk ekspor PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* CSS Reset & Variables */
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --card-bg: rgba(255, 255, 255, 0.92); /* Glassmorphism effect */
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --transition-speed: 0.3s;
+            /* Gradient variables */
+            --bg-gradient: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            --btn-gradient: linear-gradient(135deg, #66a6ff 0%, #005bea 100%);
+            --btn-hover-gradient: linear-gradient(135deg, #5b9bf5 0%, #004dd1 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container Card */
+        .card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Screens & Transitions */
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity var(--transition-speed) ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .instansi {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--text-main);
+        }
+
+        .creator {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 30px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+        }
+
+        /* Forms & Buttons */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--btn-gradient);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 91, 234, 0.2);
+        }
+
+        button:hover {
+            background: var(--btn-hover-gradient);
+            box-shadow: 0 6px 20px rgba(0, 91, 234, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Quiz Screen Specifics */
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--btn-gradient);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            font-weight: 500;
+            margin-bottom: 30px;
+            min-height: 80px;
+            text-align: center;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-group button {
+            flex: 1;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Setuju Button (Green) */
+        .btn-agree {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-agree:hover {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Tidak Setuju Button (Red) */
+        .btn-disagree {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-disagree:hover {
+            background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.4);
+        }
+
+        /* Result Screen Specifics */
+        .result-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .user-greeting {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .score-box {
+            background-color: var(--bg-color);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-box span {
+            display: block;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+
+        .mindset-result {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .growth-mindset {
+            color: var(--success-color);
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .fixed-mindset {
+            color: var(--warning-color);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .result-desc {
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+        }
+
+        /* Action Buttons */
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-pdf:hover {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            box-shadow: 0 4px 15px rgba(107, 114, 128, 0.2);
+        }
+
+        .btn-restart:hover {
+            background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+            box-shadow: 0 6px 20px rgba(107, 114, 128, 0.3);
+        }
+
+        /* Loading spin animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .card {
+                padding: 30px 20px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+        @media (min-width: 481px) {
+            .result-actions {
+                flex-direction: row;
+            }
+            .result-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- SCREEN 1: WELCOME SCREEN -->
+        <div id="welcome-screen" class="screen active">
+            <h1>Fixed Mindset atau Growth Mindset?</h1>
+            <p class="subtitle">(Sumber : Modul Tumbuhkan Resiliensi - 7 Jurus BK Hebat)</p>
+            <p class="instansi">Bimbingan dan Konseling</p>
+
+            <form id="start-form">
+                <div class="form-group">
+                    <label for="userName">Nama Lengkap</label>
+                    <input type="text" id="userName" placeholder="Masukkan nama Anda..." required autocomplete="off">
+                </div>
+                <button type="submit">Mulai Tes</button>
+            </form>
+
+            <p class="creator">Dibuat oleh : I Putu Sujaya - SMP Negeri 6 Nusa Penida</p>
+        </div>
+
+        <!-- SCREEN 2: QUIZ SCREEN -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span>Progres Tes</span>
+                    <span id="progress-indicator">Pertanyaan 1 dari 7</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="question-text" id="question-text">
+                <!-- Pertanyaan akan muncul di sini -->
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-agree" onclick="answerQuestion(true)">Setuju</button>
+                <button type="button" class="btn-disagree" onclick="answerQuestion(false)">Tidak Setuju</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULT SCREEN -->
+        <div id="result-screen" class="screen">
+            <div class="result-header">
+                <p class="user-greeting">Halo, <strong id="display-name">Nama</strong>!</p>
+                <p>Tes Anda telah selesai. Berikut adalah hasilnya:</p>
+            </div>
+
+            <div class="score-box">
+                <span id="display-score">0</span>
+                <p>Poin Pola Pikir Berkembang</p>
+            </div>
+
+            <div id="mindset-title" class="mindset-result">
+                <!-- Hasil (Fixed/Growth) akan muncul di sini -->
+            </div>
+
+            <p id="mindset-desc" class="result-desc">
+                <!-- Deskripsi akan muncul di sini -->
+            </p>
+
+            <div class="result-actions">
+                <button id="btn-download-pdf" class="btn-pdf" onclick="downloadPDF()">Unduh Hasil (PDF)</button>
+                <button class="btn-restart" onclick="restartQuiz()">Ulangi Tes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Pertanyaan & Kunci Jawaban
+        // true = Setuju menandakan Growth Mindset
+        // false = Tidak Setuju menandakan Growth Mindset
+        const questions = [
+            { text: "1. Saya percaya bahwa kecerdasan dasar saya adalah sesuatu yang tidak dapat saya ubah terlalu banyak.", key: false },
+            { text: "2. Ketika saya menghadapi tantangan, saya biasanya menyerah karena saya merasa tidak cukup mampu.", key: false },
+            { text: "3. Saya percaya bahwa saya dapat meningkatkan kemampuan dan bakat saya jika saya berusaha dan bekerja keras.", key: true },
+            { text: "4. Saya cenderung menghindari tantangan karena saya takut terlihat bodoh atau gagal.", key: false },
+            { text: "5. Saya melihat kegagalan sebagai kesempatan untuk belajar dan tumbuh, bukan sebagai bukti ketidakmampuan saya.", key: true },
+            { text: "6. Usaha dan kerja keras adalah kunci untuk mencapai kesuksesan dan mengembangkan kemampuan saya.", key: true },
+            { text: "7. Bakat alami adalah faktor terpenting dalam mencapai kesuksesan, usaha saja tidak cukup jika Anda tidak berbakat.", key: false }
+        ];
+
+        // Variabel State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = "";
+        let userAnswers = []; // Menyimpan jawaban pengguna (true = Setuju, false = Tidak Setuju)
+
+        // Fungsi Transisi Antar Layar
+        function switchScreen(oldScreenId, newScreenId) {
+            const oldScreen = document.getElementById(oldScreenId);
+            const newScreen = document.getElementById(newScreenId);
+
+            // Fade out
+            oldScreen.style.opacity = 0;
+            
+            setTimeout(() => {
+                oldScreen.classList.remove('active');
+                newScreen.classList.add('active');
+                
+                // Trigger reflow
+                void newScreen.offsetWidth;
+                
+                // Fade in
+                newScreen.style.opacity = 1;
+            }, 300);
+        }
+
+        // Event Listener Mulai Tes
+        document.getElementById('start-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            userName = document.getElementById('userName').value.trim();
+            
+            if (userName !== "") {
+                startQuiz();
+            }
+        });
+
+        // Memulai Kuis
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            switchScreen('welcome-screen', 'quiz-screen');
+            loadQuestion();
+        }
+
+        // Memuat Pertanyaan ke Layar
+        function loadQuestion() {
+            const questionText = document.getElementById('question-text');
+            const progressIndicator = document.getElementById('progress-indicator');
+            const progressBar = document.getElementById('progress-bar');
+
+            // Set pertanyaan dengan efek fade untuk teks
+            questionText.style.opacity = 0;
+            
+            setTimeout(() => {
+                questionText.textContent = questions[currentQuestionIndex].text;
+                questionText.style.opacity = 1;
+            }, 150);
+
+            // Update Progress
+            const currentNumber = currentQuestionIndex + 1;
+            progressIndicator.textContent = `Pertanyaan ${currentNumber} dari ${questions.length}`;
+            
+            const progressPercentage = (currentNumber / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        // Menangani Jawaban Pengguna
+        function answerQuestion(userAnswer) {
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Simpan jawaban pengguna
+            userAnswers.push(userAnswer);
+
+            // Cek apakah jawaban cocok dengan kunci (Growth Mindset)
+            if (userAnswer === currentQuestion.key) {
+                score++;
+            }
+
+            // Lanjut ke pertanyaan berikutnya atau selesai
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // Menampilkan Hasil Akhir
+        function showResult() {
+            switchScreen('quiz-screen', 'result-screen');
+
+            // Tampilkan Nama & Skor
+            document.getElementById('display-name').textContent = userName;
+            document.getElementById('display-score').textContent = score;
+
+            // Elemen hasil
+            const titleEl = document.getElementById('mindset-title');
+            const descEl = document.getElementById('mindset-desc');
+
+            // Logika Penilaian (0-4: Fixed, 5-7: Growth)
+            if (score <= 4) {
+                titleEl.textContent = "FIXED MINDSET";
+                titleEl.className = "mindset-result fixed-mindset";
+                descEl.textContent = "Jangan berkecil hati! Saat ini Anda cenderung melihat kemampuan sebagai hal yang bawaan. Ingatlah bahwa otak kita seperti otot yang bisa dilatih. Cobalah untuk mulai melihat tantangan sebagai kesempatan belajar, bukan sebagai hambatan atau ancaman.";
+            } else {
+                titleEl.textContent = "GROWTH MINDSET";
+                titleEl.className = "mindset-result growth-mindset";
+                descEl.textContent = "Luar biasa! Anda memiliki pola pikir yang terbuka dan positif terhadap perkembangan diri. Anda memandang usaha, kerja keras, dan kegagalan sebagai batu loncatan menuju kesuksesan. Terus pertahankan semangat belajar Anda!";
+            }
+        }
+
+        // Mengulangi Kuis
+        function restartQuiz() {
+            document.getElementById('userName').value = ''; // Kosongkan input nama
+            switchScreen('result-screen', 'welcome-screen');
+        }
+
+        // Fungsi Mengunduh Hasil Tes sebagai Dokumen PDF Resmi (Format 1 Halaman)
+        function downloadPDF() {
+            // Membuat elemen dokumen khusus di memori agar PDF terlihat sangat rapi & profesional
+            const element = document.createElement('div');
+            element.style.padding = '20px 25px';
+            element.style.fontFamily = "'Segoe UI', Helvetica, Arial, sans-serif";
+            element.style.color = '#1f2937';
+            element.style.backgroundColor = '#ffffff';
+            element.style.fontSize = '12px';
+            element.style.lineHeight = '1.3';
+            
+            // Format tanggal Indonesia
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('id-ID', options);
+            
+            const isGrowth = score >= 5;
+            const mindsetTitle = isGrowth ? "GROWTH MINDSET (Pola Pikir Berkembang)" : "FIXED MINDSET (Pola Pikir Tetap)";
+            const mindsetColor = isGrowth ? "#10b981" : "#d97706";
+            const descText = document.getElementById('mindset-desc').textContent;
+
+            // Membuat list HTML daftar pertanyaan dan jawaban
+            let questionsHtml = "";
+            questions.forEach((q, index) => {
+                const userAns = userAnswers[index];
+                const userAnsText = userAns ? "Setuju" : "Tidak Setuju";
+                const isCorrect = userAns === q.key;
+                const matchIcon = isCorrect ? "✓ Cocok" : "✗ Tidak";
+                const matchColor = isCorrect ? "#10b981" : "#ef4444";
+                
+                // Menghapus index angka di teks pertanyaan asli jika ada
+                const cleanQuestionText = q.text.replace(/^\d+\.\s*/, "");
+
+                questionsHtml += `
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 5px; text-align: center; font-size: 11px;">${index + 1}</td>
+                        <td style="padding: 5px; font-size: 11px; color: #374151;">${cleanQuestionText}</td>
+                        <td style="padding: 5px; text-align: center; font-size: 11px; font-weight: bold; color: ${userAns ? '#10b981' : '#f43f5e'};">${userAnsText}</td>
+                        <td style="padding: 5px; text-align: center; font-size: 11px; font-weight: bold; color: ${matchColor};">${matchIcon}</td>
+                    </tr>
+                `;
+            });
+
+            // Menyusun isi PDF dalam format padat (max 1 halaman)
+            element.innerHTML = `
+                <!-- Judul Dokumen (Sederhana tanpa nama sekolah) -->
+                <div style="text-align: center; border-bottom: 2px solid #2563eb; padding-bottom: 8px; margin-bottom: 15px;">
+                    <h2 style="margin: 0; color: #2563eb; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;">Laporan Hasil Asesmen Mandiri Mindset</h2>
+                    <p style="margin: 3px 0 0 0; font-style: italic; color: #6b7280; font-size: 0.8rem;">Sumber: Modul Tumbuhkan Resiliensi - 7 Jurus BK Hebat</p>
+                </div>
+                
+                <!-- Informasi Identitas (Sangat Rapi) -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px;">
+                    <tr>
+                        <td style="width: 20%; padding: 4px 0; font-weight: bold; color: #4b5563;">Nama Lengkap</td>
+                        <td style="width: 80%; padding: 4px 0; border-bottom: 1px dashed #d1d5db; color: #111827;">: &nbsp;<strong>${userName}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 4px 0; font-weight: bold; color: #4b5563;">Tanggal Tes</td>
+                        <td style="padding: 4px 0; border-bottom: 1px dashed #d1d5db; color: #111827;">: &nbsp;${today}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 4px 0; font-weight: bold; color: #4b5563;">Skor Akhir</td>
+                        <td style="padding: 4px 0; border-bottom: 1px dashed #d1d5db; font-weight: bold; color: #2563eb;">: &nbsp;${score} dari 7 Poin Keberhasilan (Pola Pikir Berkembang)</td>
+                    </tr>
+                </table>
+
+                <!-- Panel Diagnosa -->
+                <div style="background-color: #f9fafb; border-left: 5px solid ${mindsetColor}; padding: 10px 15px; border-radius: 6px; margin-bottom: 12px;">
+                    <span style="color: ${mindsetColor}; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; display: block;">Hasil Kesimpulan:</span>
+                    <strong style="font-size: 1.15rem; color: #111827; display: block; margin-top: 2px;">${mindsetTitle}</strong>
+                </div>
+
+                <!-- Tabel Daftar Pertanyaan dan Jawaban Pengguna -->
+                <div style="margin-bottom: 15px;">
+                    <h4 style="margin: 0 0 6px 0; color: #111827; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Daftar Pertanyaan & Tanggapan Siswa:</h4>
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="background-color: #f3f4f6; border-bottom: 2px solid #d1d5db;">
+                                <th style="padding: 6px 5px; text-align: center; width: 6%; font-size: 11px;">No</th>
+                                <th style="padding: 6px 5px; width: 64%; font-size: 11px;">Pernyataan</th>
+                                <th style="padding: 6px 5px; text-align: center; width: 16%; font-size: 11px;">Jawaban Anda</th>
+                                <th style="padding: 6px 5px; text-align: center; width: 14%; font-size: 11px;">Poin Growth</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${questionsHtml}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Susunan Kolom Berdampingan (Interpretasi & Tanda Tangan) -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-top: 15px;">
+                    <!-- Sisi Kiri: Penjelasan Hasil -->
+                    <div style="width: 60%;">
+                        <h4 style="margin: 0 0 6px 0; color: #111827; font-size: 12px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;">Rekomendasi / Interpretasi:</h4>
+                        <p style="margin: 0; line-height: 1.4; color: #374151; text-align: justify; font-size: 11px;">
+                            ${descText}
+                        </p>
+                    </div>
+
+                    <!-- Sisi Kanan: Tanda Tangan (Sangat Rapi) -->
+                    <div style="width: 35%; text-align: center; font-size: 12px;">
+                        <p style="margin: 0 0 45px 0; color: #374151;">Konselor / Guru BK,</p>
+                        <p style="margin: 0; font-weight: bold; color: #111827; text-decoration: underline;">I Putu Sujaya</p>
+                        <p style="margin: 2px 0 0 0; color: #6b7280; font-size: 10px;">Bimbingan & Konseling</p>
+                    </div>
+                </div>
+            `;
+
+            // Konfigurasi unduhan pdf agar pas di 1 halaman
+            const opt = {
+                margin:       10, // Margin luar sedikit diperkecil agar optimal
+                filename:     `Hasil_Tes_Mindset_${userName.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2.5, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const btnPdf = document.getElementById('btn-download-pdf');
+            const originalText = btnPdf.innerHTML;
+            
+            // Efek Loading pada tombol saat diproses
+            btnPdf.disabled = true;
+            btnPdf.innerHTML = `<span style="display: inline-block; animation: spin 1s linear infinite; margin-right: 8px;">⏳</span> Mengunduh...`;
+
+            // Proses generate & simpan PDF
+            html2pdf().from(element).set(opt).save().then(() => {
+                btnPdf.disabled = false;
+                btnPdf.innerHTML = originalText;
+            }).catch(err => {
+                console.error("Terjadi error saat cetak PDF:", err);
+                btnPdf.disabled = false;
+                btnPdf.innerHTML = originalText;
+            });
+        }
+    </script>
+</body>
+</html>
